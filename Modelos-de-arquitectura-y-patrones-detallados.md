@@ -1,6 +1,7 @@
 ## Modelo de contexto
 
-## Modelo de dominio
+## Vista de informacion
+### Modelo de dominio
 
 ```mermaid
 classDiagram

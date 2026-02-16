@@ -239,3 +239,8 @@ Este modelo permite representar de manera estructurada:
 5. **Cola de mensaje:** se busca mantener consistenca de comandos realizados en orden de llegada como reservas y desacoplar su procesamiento sin bloquear el servicio.
 6. **Microservicios:** se busca un escalado independiente segun demanda para aprovechar los recursos de la forma mas optima posible.
 7. **Autenticación y autorización:** se emplea un servicio de usuarios basado en roles para rechazar solicitudes tempranamente y no sobrecargar microservicios
+
+## Vista de despliegue
+### Modelo de despliegue
+![Diagrama de despliegue](https://github.com/user-attachments/assets/90000dce-471e-48f4-bb56-01843ff4e1d6)
+

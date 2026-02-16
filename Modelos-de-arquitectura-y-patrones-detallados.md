@@ -289,23 +289,12 @@ Este modelo permite representar de manera estructurada:
 
 ## Estilos de Arquitectura
 
-### 1. Microservicios
-El sistema está dividido en 9 servicios independientes, cada uno con responsabilidad específica.
-
-### 2. Event-Driven Architecture
-Comunicación asíncrona mediante Message Broker y Message Queue.
-
-### 3. API Gateway Pattern
-Punto de entrada único que enruta requests a servicios backend.
-
-### 4. Base de datos por servicio
-Cada servicio tiene su propia base de datos.
-
-### 5. Arquitectura por capas
-Separación clara en capas: Presentación, API, Aplicación, Datos, Mensajería.
-
-### 6. Arquitectura Cloud-Native
-Uso de servicios managed de AWS.
+1. Microservicios: El sistema está dividido en 9 servicios independientes, cada uno con responsabilidad específica.
+2. Event-Driven Architecture: Comunicación asíncrona mediante Message Broker y Message Queue.
+3. API Gateway Pattern: Punto de entrada único que enruta requests a servicios backend.
+4. Base de datos por servicio: Cada servicio tiene su propia base de datos.
+5. Arquitectura por capas: Separación clara en capas: Presentación, API, Aplicación, Datos, Mensajería.
+6. Arquitectura Cloud-Native: Uso de servicios managed de AWS.
 
 ---
 
@@ -448,27 +437,17 @@ Separación de modelos de lectura y escritura.
 ## Beneficios Clave para Desempeño y Escalabilidad
 
 ### Desempeño
-**Caching multi-nivel** reduce latencia y carga en backend significativamente
-
-**Procesamiento asíncrono** mejora experiencia de usuario y throughput
-
-**Optimización de consultas** mediante índices y read replicas
-
-**CDN global** proporciona baja latencia mundial
-
-**Load balancing** distribuye carga eficientemente
-
-**Compresión y filtrado** reduce uso de bandwidth
+1. Caching multi-nivel: reduce latencia y carga en backend significativamente
+2. Procesamiento asíncrono: mejora experiencia de usuario y throughput
+3. Optimización de consultas: mediante índices y read replicas
+4. CDN global: proporciona baja latencia mundial
+5. Load balancing: distribuye carga eficientemente
+6. Compresión y filtrado: reduce uso de bandwidth
 
 ### Escalabilidad
-**Auto-scaling horizontal** adapta recursos a demanda automáticamente
-
-**Microservicios independientes** permiten escalado granular
-
-**Database per service** evita contención y permite escalado selectivo
-
-**Queue-based leveling** absorbe picos sin pérdida de requests
-
-**Arquitectura multi-region ready** permite expansión global
-
-**Event-driven** facilita procesamiento paralelo masivo
+1. Auto-scaling horizontal: adapta recursos a demanda automáticamente
+2. Microservicios independientes: permiten escalado granular
+3. Database per service: evita contención y permite escalado selectivo
+4. Queue-based leveling: absorbe picos sin pérdida de requests
+5. Arquitectura multi-region: ready permite expansión global
+6. Event-driven: facilita procesamiento paralelo masivo

@@ -1,5 +1,6 @@
 ## Vista de informacion
 ### Modelo de contexto
+<img width="891" height="492" alt="Modelo de contexto (2)" src="https://github.com/user-attachments/assets/3dd38479-d3f4-4597-9061-605097d08b1f" />
 
 ### Modelo de dominio
 

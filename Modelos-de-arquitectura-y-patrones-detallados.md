@@ -244,6 +244,10 @@ Este modelo permite representar de manera estructurada:
 ### Modelo de despliegue
 ![Diagrama de despliegue](https://github.com/user-attachments/assets/90000dce-471e-48f4-bb56-01843ff4e1d6)
 
+# TravelHub - Análisis del Diagrama de Despliegue en AWS
+
+## Componentes y Servicios del Diagrama
+
 ### Capa Externa
 - **GitHub**: Repositorio de código y CI/CD automático
 - **Dispositivos de Usuario**: Acceso web y móvil
@@ -287,8 +291,7 @@ Este modelo permite representar de manera estructurada:
 
 ## Estilos de Arquitectura
 
-### 1. Microservicios
-El sistema está dividido en 9 servicios independientes, cada uno con responsabilidad específica.
+### 1. Microservicios: El sistema está dividido en 9 servicios independientes, cada uno con responsabilidad específica.
 
 **Beneficios para Desempeño y Escalabilidad:**
 - Cada servicio escala independientemente según su carga
@@ -343,9 +346,7 @@ Uso de servicios managed de AWS.
 
 ---
 
-## Patrones de Arquitectura
-
-### Patrones de Integración
+### Patrones de Arquitectura
 
 #### API Gateway Pattern
 Fachada única para acceso a servicios.

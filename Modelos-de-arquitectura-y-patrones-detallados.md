@@ -1,4 +1,4 @@
-<img width="1421" height="1341" alt="TravelHub_Arquitectura_Completa drawio (1)" src="https://github.com/user-attachments/assets/71953b39-6c12-4a2a-949c-75deb0f1506c" />
+## Modelo de contexto
 
 ## Modelo de dominio
 
@@ -117,3 +117,54 @@ Partner "1" --> "0..*" User : employs
 User "0..1" --> "1" Partner : belongs_to
 
 ```
+El modelo de dominio de TravelHub representa las entidades principales involucradas en la gestión del ciclo de vida de reservas hoteleras dentro de la plataforma, así como sus relaciones con los socios comerciales que ofrecen el inventario.
+
+## Entidades y Relaciones
+
+###  Partner – Property
+**Partner** representa una organización externa afiliada a la plataforma (hoteles, hostales, agencias de viaje u operadores turísticos).
+
+- **Relación**: Un Partner puede gestionar una o más Property
+- **Property**: Corresponde a los alojamientos que ofrecen servicios a través de TravelHub
+- **Cardinalidad**: Cada Property pertenece exclusivamente a un Partner
+
+###  Property – Room – RoomRate
+**Property** agrupa las unidades reservables disponibles.
+
+- **Room**: Representa las unidades reservables disponibles para los viajeros
+- **RoomRate**: Múltiples tarifas por habitación, permitiendo variaciones de precio según fecha, moneda, disponibilidad o políticas comerciales
+- **Relación**: Property 1:N Room, Room 1:N RoomRate
+
+###  Partner – User
+**User** representa empleados o administradores del socio.
+
+- **Acceso**: Portal B2B para gestionar reservas, tarifas o reportes financieros
+- **Cardinalidad**: Un Partner puede tener múltiples User asociados
+- **Nota**: Los viajeros finales NO pertenecen a ningún Partner, solo usuarios operativos
+
+###  User – Booking
+**User** (como viajero) crea reservas en la plataforma.
+
+- **Booking**: Representa reservas asociadas a una habitación específica dentro de una propiedad
+- **Cardinalidad**: Un User puede crear múltiples Booking
+
+###  Booking – BookingChange – Cancellation
+**Booking** mantiene trazabilidad de modificaciones durante su ciclo de vida.
+
+- **BookingChange**: Cada modificación genera una instancia, manteniendo historial de cambios
+- **Cancellation**: Incluye motivo de cancelación y monto de reembolso
+- **Cardinalidad**: Booking 1:N BookingChange, Booking 0:1 Cancellation
+
+###  Booking – Transaction – Refund
+**Transaction** representa el intento de pago.
+
+- **Relación**: Cada Booking está asociada a una única Transaction
+- **Refund**: Registra el monto devuelto y su justificación según políticas de cancelación
+- **Cardinalidad**: Booking 1:1 Transaction, Transaction 0:1 Refund
+
+## Resumen
+
+Este modelo permite representar de manera estructurada:
+- Operaciones de búsqueda, reserva, modificación y pago
+- Relación entre socios comerciales y usuarios
+- Trazabilidad completa del ciclo de vida de las reservas

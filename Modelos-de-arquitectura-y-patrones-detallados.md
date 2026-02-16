@@ -2,4 +2,4 @@
 
 ## Modelo de dominio
 
-<img width="2613" height="1598" alt="modelo de dominio" src="https://github.com/user-attachments/assets/acbaff21-3f28-4de4-9363-8ba9347dd173" />
+<img alt="modelo de dominio" src="https://github.com/user-attachments/assets/acbaff21-3f28-4de4-9363-8ba9347dd173" />

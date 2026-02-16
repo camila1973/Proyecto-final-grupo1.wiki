@@ -171,7 +171,7 @@ Este modelo permite representar de manera estructurada:
 - Relación entre socios comerciales y usuarios
 - Trazabilidad completa del ciclo de vida de las reservas
 
-## Punto de vista funcional
+## Vista funcional
 ### Diagrama de componentes
 ![Modelo de componentes-travel-hub-Punto de vista funcional (2)](https://github.com/user-attachments/assets/83803c9b-9efb-4f25-8708-5a5a46b6dbdc)
 

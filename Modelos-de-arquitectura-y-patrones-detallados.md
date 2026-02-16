@@ -235,4 +235,5 @@ Este modelo permite representar de manera estructurada:
 3. **Caching Multinivel:** se agrega caching con redis para search-service y inventory-service
 4. **Comunicacion asincrona:** se desacoplan tareas largas utilizando comunicacion asincrona con un message broker para que puedan ser orquestadas a través de eventos en lugar de una sola transacción sincrona.
 5. **Cola de mensaje:** se busca mantener consistenca de comandos realizados en orden de llegada como reservas y desacoplar su procesamiento sin bloquear el servicio.
-6. **Microservicios:** se busca un escalado independiente segun demanda para aprovechar los recursos de la forma mas optima posible
+6. **Microservicios:** se busca un escalado independiente segun demanda para aprovechar los recursos de la forma mas optima posible.
+7. **Autenticación y autorización:** se emplea un servicio de usuarios basado en roles para rechazar solicitudes tempranamente y no sobrecargar microservicios

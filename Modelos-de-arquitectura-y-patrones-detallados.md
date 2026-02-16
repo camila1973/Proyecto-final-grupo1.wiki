@@ -244,8 +244,6 @@ Este modelo permite representar de manera estructurada:
 ### Modelo de despliegue
 ![Diagrama de despliegue](https://github.com/user-attachments/assets/90000dce-471e-48f4-bb56-01843ff4e1d6)
 
-# TravelHub - Análisis del Diagrama de Despliegue en AWS
-
 ## Componentes y Servicios del Diagrama
 
 ### Capa Externa
@@ -351,7 +349,6 @@ Uso de servicios managed de AWS.
 #### API Gateway Pattern
 Fachada única para acceso a servicios.
 
-**Cómo favorece el desempeño:**
 - Agregación de múltiples requests backend
 - Caching de respuestas frecuentes
 - Protección contra sobrecarga
@@ -360,7 +357,6 @@ Fachada única para acceso a servicios.
 #### Publisher-Subscriber (Pub/Sub)
 Un evento notifica múltiples servicios.
 
-**Cómo favorece el desempeño:**
 - Productores no esperan por consumidores
 - Múltiples servicios procesan en paralelo
 - Consumidores procesan a su propio ritmo
@@ -369,18 +365,14 @@ Un evento notifica múltiples servicios.
 #### Command Queue Pattern
 Mensajes dirigidos a servicio específico.
 
-**Cómo favorece el desempeño:**
 - Suaviza picos de carga
 - Garantía de entrega de mensajes
 - Manejo de fallos sin bloquear cola
 - Procesamiento en batch
 
-### Patrones de Datos
-
 #### Cache-Aside Pattern
 Cache intermedio entre aplicación y base de datos.
 
-**Cómo favorece el desempeño:**
 - Respuestas ultra-rápidas desde cache
 - Reducción significativa de carga en base de datos
 - Optimización de tiempo de vida por patrón de acceso
@@ -397,134 +389,94 @@ Bases de datos independientes por servicio.
 #### CQRS (Command Query Responsibility Segregation)
 Separación de modelos de lectura y escritura.
 
-**Cómo favorece el desempeño:**
 - Modelo de lectura optimizado para consultas
 - Modelo de escritura optimizado para consistencia
 - Escalado asimétrico (más lecturas que escrituras)
 
 ---
 
-## Tácticas de Arquitectura para Desempeño
+### Tácticas de Arquitectura para Desempeño
 
-### 1. Cache multinivel
+#### 1. Cache multinivel
 
-**Tres niveles de cache:**
 - **CloudFront**: Cache global en edge locations
 - **ElastiCache**: Cache regional para datos dinámicos
 - **RDS Cache**: Cache a nivel de base de datos
 
-**Beneficio:** Reduce latencia y carga en base de datos dramáticamente.
+#### 2. Comunicacion Asíncrona
 
-### 2. Comunicacion Asíncrona
-
-**Uso de colas y brokers:**
 - Operaciones pesadas se procesan en background
 - Usuario recibe respuesta inmediata
 - Sistema procesa sin bloqueos
 
-**Beneficio:** Mejora experiencia de usuario y aumenta throughput del sistema.
+#### 3. Escalado independiente por Servicio
 
-### 3. Escalado independiente por Servicio
-
-**Auto-scaling diferenciado:**
 - Servicios de lectura (search) escalan más que servicios de escritura
 - Servicios críticos mantienen instancias mínimas
 - Escalado automático basado en carga
 
-**Beneficio:** Optimización de recursos y costos, manteniendo rendimiento.
+#### 4. Optimización de Base de Datos
 
-### 4. Optimización de Base de Datos
-
-**Estrategias implementadas:**
 - Connection pooling para reutilizar conexiones
 - Read replicas para distribuir lecturas
 - Índices optimizados por consulta
 
-**Beneficio:** Queries más rápidos y mayor capacidad de carga.
+#### 5. Load Balancing
 
-### 5. Load Balancing
-
-**Distribución de carga:**
 - API Gateway distribuye requests entre instancias
 - Health checks automáticos
 - Remoción de instancias degradadas
 
-**Beneficio:** Uso eficiente de recursos y alta disponibilidad.
+#### 6. Procesamiento en batches
 
-### 6. Procesamiento en batches
-
-**Procesamiento por lotes:**
 - Agregaciones programadas en lugar de tiempo real
 - Procesamiento nocturno de métricas
 - Bulk operations en base de datos
 
-**Beneficio:** Reduce carga durante horas pico.
+#### 7. CDN
 
-### 7. CDN
-
-**CloudFront global:**
 - Contenido servido desde edge cercano al usuario
 - Caching de assets estáticos
 - Caching de respuestas API
 
-**Beneficio:** Latencia mínima para usuarios globales.
+#### 9. Procesamiento Concurrente
 
-### 9. Procesamiento Concurrente
-
-**Paralelización:**
 - Múltiples llamadas a servicios en paralelo
 - Queries a cache ejecutadas simultáneamente
 
-**Beneficio:** Reducción significativa de latencia total.
-
 ---
 
-## Tácticas de Arquitectura para Escalabilidad
+### Tácticas de Arquitectura para Escalabilidad
 
-### 1. Horizontal Scaling
+#### 1. Horizontal Scaling
 
-**Auto-scaling de servicios:**
 - Instancias se agregan/remueven automáticamente
 - Basado en carga, latencia o tamaño de cola
 - Cada servicio escala independientemente
 
-**Beneficio:** Sistema se adapta a demanda sin intervención manual.
+#### 2. Particionamiento
 
-### 2. Particionamiento
-
-**Preparación para sharding:**
 - Bases de datos pueden dividirse por clave
 - Message broker particionado por tópico
 - Procesamiento paralelo por partición
 
-**Beneficio:** Capacidad de escalar linealmente con datos.
+#### 3. Distribución Geográfica
 
-### 3. Distribución Geográfica
-
-**Multi-region ready:**
 - Arquitectura puede replicarse en múltiples regiones
 - CloudFront ya distribuye globalmente
 - Route53 dirige a región más cercana
 
-**Beneficio:** Expansión global sin rediseño arquitectónico.
+#### 4. Colas de procesamiento
 
-### 4. Queue-Based Load Leveling
-
-**Colas para absorber picos:**
 - Colas aceptan todos los requests
 - Backend procesa a velocidad constante
 - Evita pérdida de requests en picos
 
-**Beneficio:** Sistema estable bajo carga variable.
+#### 5. Elasticidad de Recursos
 
-### 5. Elasticidad de Recursos
-
-**Pago por uso:**
 - App Runner cobra por tiempo de ejecución real
 - Recursos se ajustan automáticamente
 - Optimización de costos
-
-**Beneficio:** Costos proporcionales a carga real.
 
 ---
 
@@ -532,16 +484,26 @@ Separación de modelos de lectura y escritura.
 
 ### Desempeño
 **Caching multi-nivel** reduce latencia y carga en backend significativamente
+
 **Procesamiento asíncrono** mejora experiencia de usuario y throughput
+
 **Optimización de consultas** mediante índices y read replicas
+
 **CDN global** proporciona baja latencia mundial
+
 **Load balancing** distribuye carga eficientemente
+
 **Compresión y filtrado** reduce uso de bandwidth
 
 ### Escalabilidad
 **Auto-scaling horizontal** adapta recursos a demanda automáticamente
+
 **Microservicios independientes** permiten escalado granular
+
 **Database per service** evita contención y permite escalado selectivo
+
 **Queue-based leveling** absorbe picos sin pérdida de requests
+
 **Arquitectura multi-region ready** permite expansión global
+
 **Event-driven** facilita procesamiento paralelo masivo

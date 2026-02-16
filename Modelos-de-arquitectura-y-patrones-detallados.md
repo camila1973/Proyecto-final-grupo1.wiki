@@ -289,58 +289,23 @@ Este modelo permite representar de manera estructurada:
 
 ## Estilos de Arquitectura
 
-### 1. Microservicios: El sistema está dividido en 9 servicios independientes, cada uno con responsabilidad específica.
-
-**Beneficios para Desempeño y Escalabilidad:**
-- Cada servicio escala independientemente según su carga
-- Fallas en un servicio no afectan a los demás
-- Optimización y despliegue independiente por servicio
-- Equipos pueden trabajar en paralelo
+### 1. Microservicios
+El sistema está dividido en 9 servicios independientes, cada uno con responsabilidad específica.
 
 ### 2. Event-Driven Architecture
 Comunicación asíncrona mediante Message Broker y Message Queue.
 
-**Beneficios para Desempeño y Escalabilidad:**
-- Operaciones pesadas se procesan en background
-- Las colas absorben picos de tráfico
-- Productores y consumidores desacoplados temporalmente
-- Procesamiento paralelo de múltiples eventos
-
 ### 3. API Gateway Pattern
 Punto de entrada único que enruta requests a servicios backend.
-
-**Beneficios para Desempeño y Escalabilidad:**
-- Control centralizado de rate limiting
-- Caching de respuestas reduce carga en backend
-- Distribución inteligente de carga
-- Transformación de requests/responses
 
 ### 4. Base de datos por servicio
 Cada servicio tiene su propia base de datos.
 
-**Beneficios para Desempeño y Escalabilidad:**
-- Evita contención de recursos entre servicios
-- Cada base de datos escala según necesidades específicas
-- Optimización de esquema e índices por caso de uso
-- Fallas aisladas por servicio
-
 ### 5. Arquitectura por capas
 Separación clara en capas: Presentación, API, Aplicación, Datos, Mensajería.
 
-**Beneficios para Desempeño y Escalabilidad:**
-- Cada capa optimizada para su función específica
-- Escalado diferenciado por capa
-- Caching en múltiples niveles
-- Múltiples capas de seguridad
-
 ### 6. Arquitectura Cloud-Native
 Uso de servicios managed de AWS.
-
-**Beneficios para Desempeño y Escalabilidad:**
-- Auto-scaling automático
-- Alta disponibilidad integrada
-- Menos desgaste operacional
-- Networking optimizado entre servicios
 
 ---
 

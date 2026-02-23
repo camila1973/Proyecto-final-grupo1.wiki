@@ -551,7 +551,7 @@ Se incorpora trazabilidad de acciones sensibles.
 
 ## Vista funcional
 ### Diagrama de componentes
-![Modelo de componentes-travel-hub-Punto de vista funcional (2)](https://github.com/user-attachments/assets/83803c9b-9efb-4f25-8708-5a5a46b6dbdc)
+![Diagrama de componentes v2](https://github.com/user-attachments/assets/ed1665d0-f104-4341-9956-d8eb932cf12c)
 
 ### Capa de Presentación
 - **TravelHub Web**: Aplicación web cliente

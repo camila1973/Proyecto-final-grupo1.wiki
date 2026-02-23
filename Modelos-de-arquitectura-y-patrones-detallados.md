@@ -171,7 +171,7 @@ Este modelo permite representar de manera estructurada:
 - Relación entre socios comerciales y usuarios
 - Trazabilidad completa del ciclo de vida de las reservas
 
-### Modelo de dominio refinado -Semana 5
+# Modelo de Dominio Refinado – TravelHub-Semana 5
 
 ```mermaid
 classDiagram
@@ -354,6 +354,109 @@ Booking "1" --> "1" Transaction
 Transaction "1" --> "0..1" Refund
 
 ```
+
+## Evolución del Modelo
+
+El modelo inicial representaba correctamente las relaciones básicas entre Partner, Property, Room y Booking.  
+Sin embargo, no reflejaba completamente los problemas centrales del caso (overbooking, multi-país, cumplimiento regulatorio y control de acceso).
+
+El modelo refinado incorpora nuevas entidades que fortalecen la representación del dominio y alinean el diseño con los requisitos funcionales y no funcionales.
+
+---
+
+## Cambios Principales
+
+### 1. Country
+Se incorpora para modelar la operación multinacional.
+
+**Motivación:**
+- Manejo de moneda
+- Regulación (GDPR, LGPD)
+- Segmentación por país
+
+---
+
+### 2. Availability
+Antes la disponibilidad era un contador en `Room`.  
+Ahora se modela por fecha.
+
+**Permite:**
+- Control granular de disponibilidad
+- Soporte a sincronización en tiempo real
+- Prevención de sobreventa
+
+---
+
+### 3. Hold (Carrito Provisional)
+Se introduce para bloquear habitaciones temporalmente (15 minutos).
+
+**Permite:**
+- Evitar reservas simultáneas
+- Representar el carrito provisional del negocio
+
+---
+
+### 4. RBAC (Role + Permission)
+Se formaliza el control de acceso.
+
+**Permite:**
+- Segregación por país
+- Roles diferenciados (admin, hotel, viajero)
+- Cumplimiento de seguridad
+
+---
+
+### 5. AuditLog
+Se incorpora trazabilidad de acciones sensibles.
+
+**Permite:**
+- Cumplimiento PCI-DSS
+- Registro de operaciones críticas
+- Soporte a investigación de fraude
+
+---
+
+## Estructura Actual del Dominio
+
+### Identidad y Seguridad
+- User
+- Role
+- Permission
+- Session
+- AuditLog
+
+### Geografía
+- Country
+
+### Partners y Propiedades
+- Partner
+- Property
+
+### Catálogo
+- Room
+- RoomRate
+
+### Disponibilidad
+- Availability
+- Hold
+
+### Reservas y Pagos
+- Booking
+- BookingChange
+- Cancellation
+- Transaction
+- Refund
+
+---
+
+## Beneficios del Modelo Refinado
+
+- Representa explícitamente el problema de overbooking
+- Soporta operación multi-país
+- Permite cumplimiento regulatorio
+- Mejora el control de acceso
+- Mantiene trazabilidad completa
+- Está alineado con los objetivos arquitectónicos del proyecto
 
 ## Vista funcional
 ### Diagrama de componentes

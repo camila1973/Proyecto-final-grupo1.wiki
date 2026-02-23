@@ -355,6 +355,78 @@ Transaction "1" --> "0..1" Refund
 
 ```
 
+### Modelo de entidad de relacion de taxonomias
+
+```mermaid
+erDiagram
+
+    taxonomy_categories {
+        UUID id PK
+        TEXT code UK "amenity, room_type, bed_type, view_type"
+        TEXT label "Amenidades, Tipo de habitacion"
+        TEXT filter_type "multi_select, single_select"
+        INTEGER display_order
+        BOOLEAN is_active
+        TIMESTAMPTZ created_at
+    }
+
+    taxonomy_values {
+        UUID id PK
+        UUID category_id FK
+        TEXT code UK "wifi, suite, king - contrato inmutable"
+        TEXT label "WiFi, Suite, Cama King"
+        TEXT icon "nombre icono design system"
+        INTEGER display_order
+        BOOLEAN is_active
+        TIMESTAMPTZ created_at
+    }
+
+    room_search_index {
+        UUID room_id PK
+        UUID property_id "ref inventory-service"
+        UUID partner_id "ref inventory-service"
+        TEXT property_name "IDX trgm autocomplete"
+        TEXT city "IDX trgm autocomplete"
+        TEXT country
+        TEXT neighborhood
+        DOUBLE_PRECISION lat "IDX GIST geo"
+        DOUBLE_PRECISION lon "IDX GIST geo"
+        TEXT room_type "code de taxonomy_values"
+        TEXT bed_type "code de taxonomy_values"
+        TEXT view_type "code de taxonomy_values"
+        INTEGER capacity "IDX"
+        TEXT_ARRAY amenities "IDX GIN - codes de taxonomy_values"
+        NUMERIC base_price_usd "IDX"
+        SMALLINT stars
+        NUMERIC rating
+        INTEGER review_count
+        BOOLEAN is_active
+        TIMESTAMPTZ last_synced_at
+    }
+
+    room_availability {
+        UUID room_id PK,FK
+        DATE date PK
+        BOOLEAN available "IDX partial"
+        NUMERIC price_usd
+        TEXT blocked_by "booking o pms"
+        TIMESTAMPTZ last_synced_at
+    }
+
+    taxonomy_categories ||--o{ taxonomy_values : "tiene"
+    room_search_index ||--o{ room_availability : "tiene"
+    taxonomy_values }o..o{ room_search_index : "code referencia logica"
+```
+#### Resumen de cardinalidades
+Relación | Cardinalidad | Tipo de FK
+-- | -- | --
+taxonomy_categories → taxonomy_values | 1 a 0..N | FK real en DB
+room_search_index → room_availability | 1 a 0..N | FK real en DB
+taxonomy_values.code → room_search_index.amenities[] | N a N | Contrato lógico
+taxonomy_values.code → room_search_index.room_type | 1 a N | Contrato lógico
+room_search_index.property_id → inventory-service | N a 1 | Referencia lógica
+room_search_index.partner_id → inventory-service | N a 1 | Referencia lógica
+
 ## Evolución del Modelo
 
 El modelo inicial representaba correctamente las relaciones básicas entre Partner, Property, Room y Booking.  

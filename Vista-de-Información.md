@@ -1,5 +1,4 @@
-# Vista de Información
-## Vista de informacion
+## Vista de Información
 ### Modelo de contexto
 <img alt="Modelo de contexto (2)" src="https://github.com/user-attachments/assets/3dd38479-d3f4-4597-9061-605097d08b1f" />
 

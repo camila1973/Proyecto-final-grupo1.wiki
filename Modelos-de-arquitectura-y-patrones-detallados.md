@@ -2,7 +2,7 @@
 ### Modelo de contexto
 <img alt="Modelo de contexto (2)" src="https://github.com/user-attachments/assets/3dd38479-d3f4-4597-9061-605097d08b1f" />
 
-### Modelo de dominio
+### Modelo de dominio-Semana 4
 
 ```mermaid
 classDiagram
@@ -170,6 +170,190 @@ Este modelo permite representar de manera estructurada:
 - Operaciones de búsqueda, reserva, modificación y pago
 - Relación entre socios comerciales y usuarios
 - Trazabilidad completa del ciclo de vida de las reservas
+
+Modelo de dominio refinado -Semana 5
+
+```mermaid
+classDiagram
+
+%% =======================
+%% IDENTIDAD Y SEGURIDAD
+%% =======================
+
+class User {
+  +UUID id
+  +string email
+  +string password_hash
+  +boolean mfa_enabled
+  +UserStatus status
+}
+
+class Role {
+  +UUID id
+  +string name
+}
+
+class Permission {
+  +UUID id
+  +string resource
+  +string action
+}
+
+class Session {
+  +UUID id
+  +string token
+  +datetime expires_at
+}
+
+class AuditLog {
+  +UUID id
+  +UUID actor_id
+  +string action
+  +string resource
+  +datetime timestamp
+  +string ip_address
+}
+
+User "1" --> "1" Role
+Role "1" --> "0..*" Permission
+User "1" --> "0..*" Session
+User "1" --> "0..*" AuditLog : performs
+
+%% =======================
+%% GEOGRAFÍA Y REGULACIÓN
+%% =======================
+
+class Country {
+  +string code
+  +string name
+  +string currency
+  +string timezone
+}
+
+%% =======================
+%% PARTNERS Y PROPIEDADES
+%% =======================
+
+class Partner {
+  +UUID id
+  +string name
+  +PartnerType type
+  +PartnerStatus status
+}
+
+class Property {
+  +UUID id
+  +string name
+  +string type
+  +string city
+  +int stars
+  +PropertyStatus status
+}
+
+Partner "1" --> "1..*" Property
+Partner "1" --> "0..*" User : employs
+Property "1" --> "1" Country
+
+%% =======================
+%% HABITACIONES Y TARIFAS
+%% =======================
+
+class Room {
+  +UUID id
+  +string room_type
+  +int capacity
+  +decimal base_price
+}
+
+class RoomRate {
+  +UUID id
+  +date date
+  +decimal price
+  +string currency
+}
+
+Property "1" --> "1..*" Room
+Room "1" --> "0..*" RoomRate
+
+%% =======================
+%% DISPONIBILIDAD Y HOLD
+%% =======================
+
+class Availability {
+  +UUID id
+  +date date
+  +int total_rooms
+  +int reserved_rooms
+  +int held_rooms
+}
+
+class Hold {
+  +UUID id
+  +int quantity
+  +datetime expires_at
+  +HoldStatus status
+}
+
+Room "1" --> "0..*" Availability
+User "1" --> "0..*" Hold
+Hold "1" --> "1" Room
+
+%% =======================
+%% RESERVAS
+%% =======================
+
+class Booking {
+  +UUID id
+  +date check_in
+  +date check_out
+  +int guests
+  +decimal total_amount
+  +string currency
+  +BookingStatus status
+}
+
+class BookingChange {
+  +UUID id
+  +string change_type
+  +datetime timestamp
+}
+
+class Cancellation {
+  +UUID id
+  +string reason
+  +decimal refund_amount
+  +datetime processed_at
+}
+
+User "1" --> "0..*" Booking
+Booking "1" --> "1" Property
+Booking "1" --> "1" Room
+Booking "1" --> "0..*" BookingChange
+Booking "1" --> "0..1" Cancellation
+
+%% =======================
+%% PAGOS
+%% =======================
+
+class Transaction {
+  +UUID id
+  +decimal amount
+  +string currency
+  +string gateway
+  +TransactionStatus status
+  +string token_id
+}
+
+class Refund {
+  +UUID id
+  +decimal amount
+  +datetime processed_at
+}
+
+Booking "1" --> "1" Transaction
+Transaction "1" --> "0..1" Refund
+
+```
 
 ## Vista funcional
 ### Diagrama de componentes

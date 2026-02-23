@@ -355,7 +355,7 @@ Transaction "1" --> "0..1" Refund
 
 ```
 
-### Modelo de entidad de relacion de taxonomias
+## Detablle de servicio de busquedas - Modelo de entidad de relacion de taxonomias
 
 ```mermaid
 erDiagram
@@ -417,7 +417,7 @@ erDiagram
     room_search_index ||--o{ room_availability : "tiene"
     taxonomy_values }o..o{ room_search_index : "code referencia logica"
 ```
-#### Resumen de cardinalidades
+## Resumen de cardinalidades
 Relación | Cardinalidad | Tipo de FK
 -- | -- | --
 taxonomy_categories → taxonomy_values | 1 a 0..N | FK real en DB

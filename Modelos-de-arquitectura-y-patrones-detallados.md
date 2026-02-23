@@ -725,7 +725,7 @@ Separación de modelos de lectura y escritura.
 - Modelo de escritura optimizado para consistencia
 - Escalado asimétrico (más lecturas que escrituras)
 
-### Detalle de search-service - Diagrama de secuencia
+### Detalle de servicio de busquedas - Diagrama de secuencia
 ```mermaid
 sequenceDiagram
     autonumber

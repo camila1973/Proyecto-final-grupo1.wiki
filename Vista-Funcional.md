@@ -2,7 +2,7 @@
 ![Diagrama de componentes v2](https://github.com/user-attachments/assets/c749574d-5888-4558-a2fc-51cb957d0ed0)
 
 ### Diagrama de componentes refinado - Semana 5
-![Diagrama de componentes v2 (1)](https://github.com/user-attachments/assets/31a7cbc9-0c82-4ad1-9700-ee432c8030a7)
+![Diagrama de componentes v3](https://github.com/user-attachments/assets/e5f4bfbd-71ff-457c-a42a-00244a4c947b)
 
 ### Diagrama de secuencia Detalle de servicio de busquedas - Semana 5
 ```mermaid

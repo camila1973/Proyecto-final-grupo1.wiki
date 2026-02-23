@@ -171,7 +171,7 @@ Este modelo permite representar de manera estructurada:
 - Relación entre socios comerciales y usuarios
 - Trazabilidad completa del ciclo de vida de las reservas
 
-Modelo de dominio refinado -Semana 5
+### Modelo de dominio refinado -Semana 5
 
 ```mermaid
 classDiagram

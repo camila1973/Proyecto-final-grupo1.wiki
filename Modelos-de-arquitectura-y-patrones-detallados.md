@@ -395,47 +395,46 @@ erDiagram
         UUID category_id FK
         TEXT code UK "wifi, suite, king - contrato inmutable"
         TEXT label "WiFi, Suite, Cama King"
-        TEXT icon "nombre icono design system"
+        TEXT icon
         INTEGER display_order
         BOOLEAN is_active
         TIMESTAMPTZ created_at
     }
 
     room_search_index {
-        UUID room_id PK
+        UUID room_id PK "ref inventory-service"
         UUID property_id "ref inventory-service"
         UUID partner_id "ref inventory-service"
-        TEXT property_name "IDX trgm autocomplete"
-        TEXT city "IDX trgm autocomplete"
+        TEXT property_name "IDX trgm"
+        TEXT city "IDX trgm"
         TEXT country
         TEXT neighborhood
-        DOUBLE_PRECISION lat "IDX GIST geo"
-        DOUBLE_PRECISION lon "IDX GIST geo"
-        TEXT room_type "code de taxonomy_values"
-        TEXT bed_type "code de taxonomy_values"
-        TEXT view_type "code de taxonomy_values"
+        DOUBLE_PRECISION lat "IDX GIST"
+        DOUBLE_PRECISION lon "IDX GIST"
+        TEXT room_type "code taxonomy_values"
+        TEXT bed_type "code taxonomy_values"
+        TEXT view_type "code taxonomy_values"
         INTEGER capacity "IDX"
-        TEXT_ARRAY amenities "IDX GIN - codes de taxonomy_values"
-        NUMERIC base_price_usd "IDX"
+        TEXT_ARRAY amenities "IDX GIN - codes taxonomy_values"
+        NUMERIC base_price_usd "IDX - precio base de referencia"
         SMALLINT stars
         NUMERIC rating
         INTEGER review_count
+        TEXT thumbnail_url "GCS URL - generada por pms-gateway"
         BOOLEAN is_active
         TIMESTAMPTZ last_synced_at
     }
 
     room_availability {
-        UUID room_id PK,FK
-        DATE date PK
-        BOOLEAN available "IDX partial"
-        NUMERIC price_usd
-        TEXT blocked_by "booking o pms"
-        TIMESTAMPTZ last_synced_at
+        UUID room_id PK "FK - proyeccion pasiva"
+        DATE from_date PK "inicio del rango disponible"
+        DATE to_date "fin del rango exclusivo"
+        NUMERIC price_usd "precio para este rango"
     }
 
     taxonomy_categories ||--o{ taxonomy_values : "tiene"
-    room_search_index ||--o{ room_availability : "tiene"
-    taxonomy_values }o..o{ room_search_index : "code referencia logica"
+    room_search_index   ||--o{ room_availability : "proyecta"
+    taxonomy_values     }o..o{ room_search_index : "code contrato logico"
 ```
 ## Resumen de cardinalidades
 Relación | Cardinalidad | Tipo de FK

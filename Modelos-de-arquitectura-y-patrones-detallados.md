@@ -738,77 +738,70 @@ sequenceDiagram
     participant SRC as search-service
     participant RDS as Redis Cache
 
-    rect rgb(220, 240, 255)
-        Note over PMS,SRC: FLUJO 1 - Importacion inicial (batch)
 
-        PMS->>GW: POST /import { rooms[], availability[] }
-        GW->>GW: Validar firma y transformar modelo (ACL)
-        GW->>S3: Descargar imagen PMS y subir thumbnail
-        S3-->>GW: thumbnail_url s3://travelhub-media/rooms/{roomId}/thumb.webp
-        GW->>BRK: publish inventory.imported { rooms[], thumbnail_urls[] }
-        GW-->>PMS: 202 Accepted
+    Note over PMS,SRC: FLUJO 1 - Importacion inicial (batch)
 
-        BRK->>INV: inventory.imported
-        INV->>INV: Persistir rooms y disponibilidad inicial
-        INV->>BRK: publish inventory.rooms.indexed { rooms[] }
+    PMS->>GW: POST /import { rooms[], availability[] }
+    GW->>GW: Validar firma y transformar modelo (ACL)
+    GW->>S3: Descargar imagen PMS y subir thumbnail
+    S3-->>GW: thumbnail_url s3://travelhub-media/rooms/{roomId}/thumb.webp
+    GW->>BRK: publish inventory.imported { rooms[], thumbnail_urls[] }
+    GW-->>PMS: 202 Accepted
 
-        BRK->>SRC: inventory.rooms.indexed
-        SRC->>SRC: Upsert room_search_index
-        SRC->>SRC: Insertar rangos en room_availability
-    end
+    BRK->>INV: inventory.imported
+    INV->>INV: Persistir rooms y disponibilidad inicial
+    INV->>BRK: publish inventory.rooms.indexed { rooms[] }
 
-    rect rgb(220, 255, 220)
-        Note over PMS,SRC: FLUJO 2 - Actualizacion de habitacion
+    BRK->>SRC: inventory.rooms.indexed
+    SRC->>SRC: Upsert room_search_index
+    SRC->>SRC: Insertar rangos en room_availability
 
-        PMS->>GW: POST /webhook { event: room.updated, room }
-        GW->>GW: Validar firma y transformar modelo (ACL)
-        GW->>S3: Descargar y subir nuevo thumbnail
-        S3-->>GW: thumbnail_url
-        GW->>BRK: publish inventory.room.updated { roomId, fields, thumbnail_url }
-        GW-->>PMS: 200 OK
+    Note over PMS,SRC: FLUJO 2 - Actualizacion de habitacion
 
-        BRK->>INV: inventory.room.updated
-        INV->>INV: Actualizar room en inventory-db
-        INV->>BRK: publish inventory.room.synced { roomId, updatedFields }
+    PMS->>GW: POST /webhook { event: room.updated, room }
+    GW->>GW: Validar firma y transformar modelo (ACL)
+    GW->>S3: Descargar y subir nuevo thumbnail
+    S3-->>GW: thumbnail_url
+    GW->>BRK: publish inventory.room.updated { roomId, fields, thumbnail_url }
+    GW-->>PMS: 200 OK
 
-        BRK->>SRC: inventory.room.synced
-        SRC->>SRC: Update room_search_index WHERE room_id
-        SRC->>RDS: Invalidar cache
-    end
+    BRK->>INV: inventory.room.updated
+    INV->>INV: Actualizar room en inventory-db
+    INV->>BRK: publish inventory.room.synced { roomId, updatedFields }
 
-    rect rgb(255, 240, 200)
-        Note over PMS,SRC: FLUJO 3 - Bloqueo de disponibilidad
+    BRK->>SRC: inventory.room.synced
+    SRC->>SRC: Update room_search_index WHERE room_id
+    SRC->>RDS: Invalidar cache
 
-        PMS->>GW: POST /webhook { event: availability.blocked, roomId, from, to }
-        GW->>GW: Validar firma y transformar fechas
-        GW->>BRK: publish availability.blocked { roomId, fromDate, toDate }
-        GW-->>PMS: 200 OK
+    Note over PMS,SRC: FLUJO 3 - Bloqueo de disponibilidad
 
-        BRK->>INV: availability.blocked
-        INV->>INV: Calcular split de rangos disponibles
-        INV->>BRK: publish availability.ranges.updated { roomId, availableRanges[] }
+    PMS->>GW: POST /webhook { event: availability.blocked, roomId, from, to }
+    GW->>GW: Validar firma y transformar fechas
+    GW->>BRK: publish availability.blocked { roomId, fromDate, toDate }
+    GW-->>PMS: 200 OK
 
-        BRK->>SRC: availability.ranges.updated
-        SRC->>SRC: Reemplazar rangos en room_availability
-        SRC->>RDS: Invalidar cache
-    end
+    BRK->>INV: availability.blocked
+    INV->>INV: Calcular split de rangos disponibles
+    INV->>BRK: publish availability.ranges.updated { roomId, availableRanges[] }
 
-    rect rgb(240, 220, 255)
-        Note over PMS,SRC: FLUJO 4 - Actualizacion de precio
+    BRK->>SRC: availability.ranges.updated
+    SRC->>SRC: Reemplazar rangos en room_availability
+    SRC->>RDS: Invalidar cache
 
-        PMS->>GW: POST /webhook { event: price.updated, roomId, from, to, price }
-        GW->>GW: Validar firma y transformar precio
-        GW->>BRK: publish price.updated { roomId, fromDate, toDate, priceUsd }
-        GW-->>PMS: 200 OK
+    Note over PMS,SRC: FLUJO 4 - Actualizacion de precio
 
-        BRK->>INV: price.updated
-        INV->>INV: Actualizar price_usd en rangos disponibles
-        INV->>BRK: publish availability.ranges.updated { roomId, availableRanges[] }
+    PMS->>GW: POST /webhook { event: price.updated, roomId, from, to, price }
+    GW->>GW: Validar firma y transformar precio
+    GW->>BRK: publish price.updated { roomId, fromDate, toDate, priceUsd }
+    GW-->>PMS: 200 OK
 
-        BRK->>SRC: availability.ranges.updated
-        SRC->>SRC: Actualizar price_usd en room_availability
-        SRC->>RDS: Invalidar cache
-    end
+    BRK->>INV: price.updated
+    INV->>INV: Actualizar price_usd en rangos disponibles
+    INV->>BRK: publish availability.ranges.updated { roomId, availableRanges[] }
+
+    BRK->>SRC: availability.ranges.updated
+    SRC->>SRC: Actualizar price_usd en room_availability
+    SRC->>RDS: Invalidar cache
 ```
 ---
 

@@ -116,7 +116,8 @@ sequenceDiagram
 - **Sendgrid** (email)
 
 ---
-Diagrama de secuencia detalle de servicio de Reservas - Semana 5
+### Diagrama de secuencia detalle de servicio de Reservas - Semana 5
+
 ```mermaid
 sequenceDiagram
     autonumber

@@ -375,7 +375,7 @@ Booking "1" --> "1" Transaction
 Transaction "1" --> "0..1" Refund
 ```
 
-## Detablle de servicio de busquedas - Modelo de entidad de relacion de taxonomias
+## Detalle de servicio de busquedas - Modelo de entidad de relacion de taxonomias
 
 ```mermaid
 erDiagram

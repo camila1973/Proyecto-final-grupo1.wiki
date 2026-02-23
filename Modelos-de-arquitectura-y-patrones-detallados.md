@@ -181,53 +181,58 @@ classDiagram
 %% =======================
 
 class User {
-  +UUID id
-  +string email
-  +string password_hash
-  +boolean mfa_enabled
-  +UserStatus status
+  -UUID id
+  -string email
+  -string password_hash
+  -boolean mfa_enabled
+  -UserStatus status
+  +assignRole(role: Role)
+  +enableMFA()
+  +disable()
 }
 
 class Role {
-  +UUID id
-  +string name
+  -UUID id
+  -string name
+  +addPermission(permission: Permission)
 }
 
 class Permission {
-  +UUID id
-  +string resource
-  +string action
+  -UUID id
+  -string resource
+  -string action
 }
 
 class Session {
-  +UUID id
-  +string token
-  +datetime expires_at
+  -UUID id
+  -string token
+  -datetime expires_at
+  +isExpired()
 }
 
 class AuditLog {
-  +UUID id
-  +UUID actor_id
-  +string action
-  +string resource
-  +datetime timestamp
-  +string ip_address
+  -UUID id
+  -UUID actor_id
+  -string action
+  -string resource
+  -datetime timestamp
+  -string ip_address
 }
 
 User "1" --> "1" Role
 Role "1" --> "0..*" Permission
 User "1" --> "0..*" Session
-User "1" --> "0..*" AuditLog : performs
+User "1" --> "0..*" AuditLog
 
 %% =======================
-%% GEOGRAFÍA Y REGULACIÓN
+%% GEOGRAFÍA
 %% =======================
 
 class Country {
-  +string code
-  +string name
-  +string currency
-  +string timezone
+  -string code
+  -string name
+  -string currency
+  -string timezone
 }
 
 %% =======================
@@ -235,23 +240,27 @@ class Country {
 %% =======================
 
 class Partner {
-  +UUID id
-  +string name
-  +PartnerType type
-  +PartnerStatus status
+  -UUID id
+  -string name
+  -PartnerType type
+  -PartnerStatus status
+  +activate()
+  +suspend()
 }
 
 class Property {
-  +UUID id
-  +string name
-  +string type
-  +string city
-  +int stars
-  +PropertyStatus status
+  -UUID id
+  -string name
+  -string type
+  -string city
+  -int stars
+  -PropertyStatus status
+  +activate()
+  +deactivate()
 }
 
 Partner "1" --> "1..*" Property
-Partner "1" --> "0..*" User : employs
+Partner "1" --> "0..*" User
 Property "1" --> "1" Country
 
 %% =======================
@@ -259,17 +268,18 @@ Property "1" --> "1" Country
 %% =======================
 
 class Room {
-  +UUID id
-  +string room_type
-  +int capacity
-  +decimal base_price
+  -UUID id
+  -string room_type
+  -int capacity
+  -decimal base_price
+  +isAvailable(date)
 }
 
 class RoomRate {
-  +UUID id
-  +date date
-  +decimal price
-  +string currency
+  -UUID id
+  -date date
+  -decimal price
+  -string currency
 }
 
 Property "1" --> "1..*" Room
@@ -280,18 +290,24 @@ Room "1" --> "0..*" RoomRate
 %% =======================
 
 class Availability {
-  +UUID id
-  +date date
-  +int total_rooms
-  +int reserved_rooms
-  +int held_rooms
+  -UUID id
+  -date date
+  -int total_rooms
+  -int reserved_rooms
+  -int held_rooms
+  +reserve(quantity)
+  +release(quantity)
+  +hold(quantity)
 }
 
 class Hold {
-  +UUID id
-  +int quantity
-  +datetime expires_at
-  +HoldStatus status
+  -UUID id
+  -int quantity
+  -datetime expires_at
+  -HoldStatus status
+  +isExpired()
+  +confirm()
+  +cancel()
 }
 
 Room "1" --> "0..*" Availability
@@ -303,26 +319,29 @@ Hold "1" --> "1" Room
 %% =======================
 
 class Booking {
-  +UUID id
-  +date check_in
-  +date check_out
-  +int guests
-  +decimal total_amount
-  +string currency
-  +BookingStatus status
+  -UUID id
+  -date check_in
+  -date check_out
+  -int guests
+  -decimal total_amount
+  -string currency
+  -BookingStatus status
+  +confirm()
+  +cancel(reason)
+  +changeDates(newCheckIn, newCheckOut)
 }
 
 class BookingChange {
-  +UUID id
-  +string change_type
-  +datetime timestamp
+  -UUID id
+  -string change_type
+  -datetime timestamp
 }
 
 class Cancellation {
-  +UUID id
-  +string reason
-  +decimal refund_amount
-  +datetime processed_at
+  -UUID id
+  -string reason
+  -decimal refund_amount
+  -datetime processed_at
 }
 
 User "1" --> "0..*" Booking
@@ -336,23 +355,24 @@ Booking "1" --> "0..1" Cancellation
 %% =======================
 
 class Transaction {
-  +UUID id
-  +decimal amount
-  +string currency
-  +string gateway
-  +TransactionStatus status
-  +string token_id
+  -UUID id
+  -decimal amount
+  -string currency
+  -string gateway
+  -TransactionStatus status
+  -string token_id
+  +markAsApproved()
+  +markAsFailed()
 }
 
 class Refund {
-  +UUID id
-  +decimal amount
-  +datetime processed_at
+  -UUID id
+  -decimal amount
+  -datetime processed_at
 }
 
 Booking "1" --> "1" Transaction
 Transaction "1" --> "0..1" Refund
-
 ```
 
 ## Detablle de servicio de busquedas - Modelo de entidad de relacion de taxonomias

@@ -1,4 +1,3 @@
-# Vista Funcinal
 ### Diagrama de componentes
 ![Diagrama de componentes v2](https://github.com/user-attachments/assets/c749574d-5888-4558-a2fc-51cb957d0ed0)
 

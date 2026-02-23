@@ -374,78 +374,6 @@ class Refund {
 Booking "1" --> "1" Transaction
 Transaction "1" --> "0..1" Refund
 ```
-
-## Detalle de servicio de busquedas - Modelo de entidad de relacion de taxonomias
-
-```mermaid
-erDiagram
-
-    taxonomy_categories {
-        UUID id PK
-        TEXT code UK "amenity, room_type, bed_type, view_type"
-        TEXT label "Amenidades, Tipo de habitacion"
-        TEXT filter_type "multi_select, single_select"
-        INTEGER display_order
-        BOOLEAN is_active
-        TIMESTAMPTZ created_at
-    }
-
-    taxonomy_values {
-        UUID id PK
-        UUID category_id FK
-        TEXT code UK "wifi, suite, king - contrato inmutable"
-        TEXT label "WiFi, Suite, Cama King"
-        TEXT icon
-        INTEGER display_order
-        BOOLEAN is_active
-        TIMESTAMPTZ created_at
-    }
-
-    room_search_index {
-        UUID room_id PK "ref inventory-service"
-        UUID property_id "ref inventory-service"
-        UUID partner_id "ref inventory-service"
-        TEXT property_name "IDX trgm"
-        TEXT city "IDX trgm"
-        TEXT country
-        TEXT neighborhood
-        DOUBLE_PRECISION lat "IDX GIST"
-        DOUBLE_PRECISION lon "IDX GIST"
-        TEXT room_type "code taxonomy_values"
-        TEXT bed_type "code taxonomy_values"
-        TEXT view_type "code taxonomy_values"
-        INTEGER capacity "IDX"
-        TEXT_ARRAY amenities "IDX GIN - codes taxonomy_values"
-        NUMERIC base_price_usd "IDX - precio base de referencia"
-        SMALLINT stars
-        NUMERIC rating
-        INTEGER review_count
-        TEXT thumbnail_url "GCS URL - generada por pms-gateway"
-        BOOLEAN is_active
-        TIMESTAMPTZ last_synced_at
-    }
-
-    room_availability {
-        UUID room_id PK "FK - proyeccion pasiva"
-        DATE from_date PK "inicio del rango disponible"
-        DATE to_date "fin del rango exclusivo"
-        NUMERIC price_usd "precio para este rango"
-    }
-
-    taxonomy_categories ||--o{ taxonomy_values : "tiene"
-    room_search_index   ||--o{ room_availability : "proyecta"
-    taxonomy_values     }o..o{ room_search_index : "code contrato logico"
-```
-## Resumen de cardinalidades
-Relación | Cardinalidad | Tipo de FK
--- | -- | --
-taxonomy_categories → taxonomy_values | 1 a 0..N | FK real en DB
-room_search_index → room_availability | 1 a 0..N | FK real en DB
-taxonomy_values.code → room_search_index.amenities[] | N a N | Contrato lógico
-taxonomy_values.code → room_search_index.room_type | 1 a N | Contrato lógico
-room_search_index.property_id → inventory-service | N a 1 | Referencia lógica
-room_search_index.partner_id → inventory-service | N a 1 | Referencia lógica
-
 ## Evolución del Modelo
 
 El modelo inicial representaba correctamente las relaciones básicas entre Partner, Property, Room y Booking.  
@@ -548,3 +476,74 @@ Se incorpora trazabilidad de acciones sensibles.
 - Mejora el control de acceso
 - Mantiene trazabilidad completa
 - Está alineado con los objetivos arquitectónicos del proyecto
+
+## Detalle de servicio de busquedas - Modelo de entidad de relacion de taxonomias
+
+```mermaid
+erDiagram
+
+    taxonomy_categories {
+        UUID id PK
+        TEXT code UK "amenity, room_type, bed_type, view_type"
+        TEXT label "Amenidades, Tipo de habitacion"
+        TEXT filter_type "multi_select, single_select"
+        INTEGER display_order
+        BOOLEAN is_active
+        TIMESTAMPTZ created_at
+    }
+
+    taxonomy_values {
+        UUID id PK
+        UUID category_id FK
+        TEXT code UK "wifi, suite, king - contrato inmutable"
+        TEXT label "WiFi, Suite, Cama King"
+        TEXT icon
+        INTEGER display_order
+        BOOLEAN is_active
+        TIMESTAMPTZ created_at
+    }
+
+    room_search_index {
+        UUID room_id PK "ref inventory-service"
+        UUID property_id "ref inventory-service"
+        UUID partner_id "ref inventory-service"
+        TEXT property_name "IDX trgm"
+        TEXT city "IDX trgm"
+        TEXT country
+        TEXT neighborhood
+        DOUBLE_PRECISION lat "IDX GIST"
+        DOUBLE_PRECISION lon "IDX GIST"
+        TEXT room_type "code taxonomy_values"
+        TEXT bed_type "code taxonomy_values"
+        TEXT view_type "code taxonomy_values"
+        INTEGER capacity "IDX"
+        TEXT_ARRAY amenities "IDX GIN - codes taxonomy_values"
+        NUMERIC base_price_usd "IDX - precio base de referencia"
+        SMALLINT stars
+        NUMERIC rating
+        INTEGER review_count
+        TEXT thumbnail_url "GCS URL - generada por pms-gateway"
+        BOOLEAN is_active
+        TIMESTAMPTZ last_synced_at
+    }
+
+    room_availability {
+        UUID room_id PK "FK - proyeccion pasiva"
+        DATE from_date PK "inicio del rango disponible"
+        DATE to_date "fin del rango exclusivo"
+        NUMERIC price_usd "precio para este rango"
+    }
+
+    taxonomy_categories ||--o{ taxonomy_values : "tiene"
+    room_search_index   ||--o{ room_availability : "proyecta"
+    taxonomy_values     }o..o{ room_search_index : "code contrato logico"
+```
+## Resumen de cardinalidades
+Relación | Cardinalidad | Tipo de FK
+-- | -- | --
+taxonomy_categories → taxonomy_values | 1 a 0..N | FK real en DB
+room_search_index → room_availability | 1 a 0..N | FK real en DB
+taxonomy_values.code → room_search_index.amenities[] | N a N | Contrato lógico
+taxonomy_values.code → room_search_index.room_type | 1 a N | Contrato lógico
+room_search_index.property_id → inventory-service | N a 1 | Referencia lógica
+room_search_index.partner_id → inventory-service | N a 1 | Referencia lógica

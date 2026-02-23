@@ -726,7 +726,7 @@ Separación de modelos de lectura y escritura.
 - Escalado asimétrico (más lecturas que escrituras)
 
 ### Detalle de search-service - Diagrama de secuencia
-```mermaidjs
+```mermaid
 sequenceDiagram
     autonumber
 

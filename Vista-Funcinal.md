@@ -116,55 +116,7 @@ sequenceDiagram
 - **Sendgrid** (email)
 
 ---
-### Diagrama de secuencia detalle de servicio de Reservas - Semana 5
 
-```mermaid
-sequenceDiagram
-    autonumber
-
-    actor User
-    participant FE as Frontend
-    participant BookingSvc as Booking Service
-    participant InventorySvc as Inventory Service
-    participant PaymentSvc as Payment Service
-    participant Gateway as Payment Gateway
-
-    %% Paso 1: Usuario selecciona habitación
-    User ->> FE: Selecciona habitación y fechas
-    FE ->> BookingSvc: requestCreateHold(roomId, dates, guests)
-
-    %% Paso 2: Crear Hold
-    BookingSvc ->> InventorySvc: createHold(roomId, dates, quantity=1)
-    InventorySvc ->> InventorySvc: verificar disponibilidad
-    InventorySvc ->> InventorySvc: incrementar held_rooms
-    InventorySvc -->> BookingSvc: Hold creado (expires_at=+15min)
-
-    BookingSvc -->> FE: Hold confirmado + tiempo restante
-
-    %% Paso 3: Usuario confirma datos y paga
-    User ->> FE: Confirma reserva y paga
-    FE ->> BookingSvc: confirmBooking(holdId, paymentData)
-
-    %% Paso 4: Crear reserva provisional
-    BookingSvc ->> BookingSvc: crear Booking(status=PENDING_PAYMENT)
-
-    %% Paso 5: Procesar pago
-    BookingSvc ->> PaymentSvc: processPayment(amount, currency, token)
-    PaymentSvc ->> Gateway: charge(token, amount)
-    Gateway -->> PaymentSvc: paymentApproved
-
-    PaymentSvc -->> BookingSvc: paymentSuccess
-
-    %% Paso 6: Confirmar reserva
-    BookingSvc ->> InventorySvc: confirmHold(holdId)
-    InventorySvc ->> InventorySvc: held_rooms--
-    InventorySvc ->> InventorySvc: reserved_rooms++
-    
-    BookingSvc ->> BookingSvc: actualizar Booking(status=CONFIRMED)
-
-    BookingSvc -->> FE: Reserva confirmada
-    FE -->> User: Mostrar confirmación
-```
 ## Estilos de Arquitectura
 
 1. **Microservicios:** El sistema está dividido en servicios independientes con responsabilidades específicas cada uno desplegable y escalable de forma independiente.

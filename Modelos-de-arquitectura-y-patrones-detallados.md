@@ -551,7 +551,89 @@ Se incorpora trazabilidad de acciones sensibles.
 
 ## Vista funcional
 ### Diagrama de componentes
-![Diagrama de componentes v2](https://github.com/user-attachments/assets/ed1665d0-f104-4341-9956-d8eb932cf12c)
+![Diagrama de componentes v2](https://github.com/user-attachments/assets/c749574d-5888-4558-a2fc-51cb957d0ed0)
+
+### Diagrama de componentes refinado - Semana 5
+![Diagrama de componentes v2 (1)](https://github.com/user-attachments/assets/31a7cbc9-0c82-4ad1-9700-ee432c8030a7)
+
+### Diagrama de secuencia Detalle de servicio de busquedas - Semana 5
+```mermaid
+sequenceDiagram
+    autonumber
+
+    actor PMS as PMS Externo
+    participant GW as pms-gateway
+    participant S3 as AWS S3
+    participant BRK as Message Broker
+    participant INV as inventory-service
+    participant SRC as search-service
+    participant RDS as Redis Cache
+
+
+    Note over PMS,SRC: FLUJO 1 - Importacion inicial (batch)
+
+    PMS->>GW: POST /import { rooms[], availability[] }
+    GW->>GW: Validar firma y transformar modelo (ACL)
+    GW->>S3: Descargar imagen PMS y subir thumbnail
+    S3-->>GW: thumbnail_url s3://travelhub-media/rooms/{roomId}/thumb.webp
+    GW->>BRK: publish inventory.imported { rooms[], thumbnail_urls[] }
+    GW-->>PMS: 202 Accepted
+
+    BRK->>INV: inventory.imported
+    INV->>INV: Persistir rooms y disponibilidad inicial
+    INV->>BRK: publish inventory.rooms.indexed { rooms[] }
+
+    BRK->>SRC: inventory.rooms.indexed
+    SRC->>SRC: Upsert room_search_index
+    SRC->>SRC: Insertar rangos en room_availability
+
+    Note over PMS,SRC: FLUJO 2 - Actualizacion de habitacion
+
+    PMS->>GW: POST /webhook { event: room.updated, room }
+    GW->>GW: Validar firma y transformar modelo (ACL)
+    GW->>S3: Descargar y subir nuevo thumbnail
+    S3-->>GW: thumbnail_url
+    GW->>BRK: publish inventory.room.updated { roomId, fields, thumbnail_url }
+    GW-->>PMS: 200 OK
+
+    BRK->>INV: inventory.room.updated
+    INV->>INV: Actualizar room en inventory-db
+    INV->>BRK: publish inventory.room.synced { roomId, updatedFields }
+
+    BRK->>SRC: inventory.room.synced
+    SRC->>SRC: Update room_search_index WHERE room_id
+    SRC->>RDS: Invalidar cache
+
+    Note over PMS,SRC: FLUJO 3 - Bloqueo de disponibilidad
+
+    PMS->>GW: POST /webhook { event: availability.blocked, roomId, from, to }
+    GW->>GW: Validar firma y transformar fechas
+    GW->>BRK: publish availability.blocked { roomId, fromDate, toDate }
+    GW-->>PMS: 200 OK
+
+    BRK->>INV: availability.blocked
+    INV->>INV: Calcular split de rangos disponibles
+    INV->>BRK: publish availability.ranges.updated { roomId, availableRanges[] }
+
+    BRK->>SRC: availability.ranges.updated
+    SRC->>SRC: Reemplazar rangos en room_availability
+    SRC->>RDS: Invalidar cache
+
+    Note over PMS,SRC: FLUJO 4 - Actualizacion de precio
+
+    PMS->>GW: POST /webhook { event: price.updated, roomId, from, to, price }
+    GW->>GW: Validar firma y transformar precio
+    GW->>BRK: publish price.updated { roomId, fromDate, toDate, priceUsd }
+    GW-->>PMS: 200 OK
+
+    BRK->>INV: price.updated
+    INV->>INV: Actualizar price_usd en rangos disponibles
+    INV->>BRK: publish availability.ranges.updated { roomId, availableRanges[] }
+
+    BRK->>SRC: availability.ranges.updated
+    SRC->>SRC: Actualizar price_usd en room_availability
+    SRC->>RDS: Invalidar cache
+```
 
 ### Capa de Presentación
 - **TravelHub Web**: Aplicación web cliente
@@ -725,84 +807,6 @@ Separación de modelos de lectura y escritura.
 - Modelo de escritura optimizado para consistencia
 - Escalado asimétrico (más lecturas que escrituras)
 
-### Detalle de servicio de busquedas - Diagrama de secuencia
-```mermaid
-sequenceDiagram
-    autonumber
-
-    actor PMS as PMS Externo
-    participant GW as pms-gateway
-    participant S3 as AWS S3
-    participant BRK as Message Broker
-    participant INV as inventory-service
-    participant SRC as search-service
-    participant RDS as Redis Cache
-
-
-    Note over PMS,SRC: FLUJO 1 - Importacion inicial (batch)
-
-    PMS->>GW: POST /import { rooms[], availability[] }
-    GW->>GW: Validar firma y transformar modelo (ACL)
-    GW->>S3: Descargar imagen PMS y subir thumbnail
-    S3-->>GW: thumbnail_url s3://travelhub-media/rooms/{roomId}/thumb.webp
-    GW->>BRK: publish inventory.imported { rooms[], thumbnail_urls[] }
-    GW-->>PMS: 202 Accepted
-
-    BRK->>INV: inventory.imported
-    INV->>INV: Persistir rooms y disponibilidad inicial
-    INV->>BRK: publish inventory.rooms.indexed { rooms[] }
-
-    BRK->>SRC: inventory.rooms.indexed
-    SRC->>SRC: Upsert room_search_index
-    SRC->>SRC: Insertar rangos en room_availability
-
-    Note over PMS,SRC: FLUJO 2 - Actualizacion de habitacion
-
-    PMS->>GW: POST /webhook { event: room.updated, room }
-    GW->>GW: Validar firma y transformar modelo (ACL)
-    GW->>S3: Descargar y subir nuevo thumbnail
-    S3-->>GW: thumbnail_url
-    GW->>BRK: publish inventory.room.updated { roomId, fields, thumbnail_url }
-    GW-->>PMS: 200 OK
-
-    BRK->>INV: inventory.room.updated
-    INV->>INV: Actualizar room en inventory-db
-    INV->>BRK: publish inventory.room.synced { roomId, updatedFields }
-
-    BRK->>SRC: inventory.room.synced
-    SRC->>SRC: Update room_search_index WHERE room_id
-    SRC->>RDS: Invalidar cache
-
-    Note over PMS,SRC: FLUJO 3 - Bloqueo de disponibilidad
-
-    PMS->>GW: POST /webhook { event: availability.blocked, roomId, from, to }
-    GW->>GW: Validar firma y transformar fechas
-    GW->>BRK: publish availability.blocked { roomId, fromDate, toDate }
-    GW-->>PMS: 200 OK
-
-    BRK->>INV: availability.blocked
-    INV->>INV: Calcular split de rangos disponibles
-    INV->>BRK: publish availability.ranges.updated { roomId, availableRanges[] }
-
-    BRK->>SRC: availability.ranges.updated
-    SRC->>SRC: Reemplazar rangos en room_availability
-    SRC->>RDS: Invalidar cache
-
-    Note over PMS,SRC: FLUJO 4 - Actualizacion de precio
-
-    PMS->>GW: POST /webhook { event: price.updated, roomId, from, to, price }
-    GW->>GW: Validar firma y transformar precio
-    GW->>BRK: publish price.updated { roomId, fromDate, toDate, priceUsd }
-    GW-->>PMS: 200 OK
-
-    BRK->>INV: price.updated
-    INV->>INV: Actualizar price_usd en rangos disponibles
-    INV->>BRK: publish availability.ranges.updated { roomId, availableRanges[] }
-
-    BRK->>SRC: availability.ranges.updated
-    SRC->>SRC: Actualizar price_usd en room_availability
-    SRC->>RDS: Invalidar cache
-```
 ---
 
 ### Tácticas de Arquitectura para Desempeño

@@ -1,6 +1,5 @@
 # Vista de Despliegue
 
-## Vista de despliegue
 ### Modelo de despliegue
 ![Diagrama de despliegue](https://github.com/user-attachments/assets/90000dce-471e-48f4-bb56-01843ff4e1d6)
 

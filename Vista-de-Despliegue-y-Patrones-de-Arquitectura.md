@@ -3,6 +3,9 @@
 ### Modelo de despliegue
 ![Diagrama de despliegue](https://github.com/user-attachments/assets/90000dce-471e-48f4-bb56-01843ff4e1d6)
 
+### Modelo de despliegue - Revision Semana 5
+![Diagrama de despliegue v2-Copy of Page-1](https://github.com/user-attachments/assets/7bafc107-f3b6-4e8e-9c08-af83908b1893)
+
 ## Componentes y Servicios del Diagrama
 
 ### Capa Externa

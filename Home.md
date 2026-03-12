@@ -5,6 +5,6 @@
 | Nombre | Correo |
 |--------|--------|
 | Carlos Garcia | cj.garcias1@uniandes.edu.co |
-| Carlos Bayona | |
+| Carlos Bayona | c.bayona@uniandes.edu.co |
 | Camila Guayara | c.guayara@uniandes.edu.co |
-| Jaime Alonso | |
+| Jaime Alonso | ja.alonso@uniandes.edu.co |

@@ -1,5 +1,3 @@
-# Normas de Trabajo – TravelHub
-
 Este documento define las normas y convenciones de trabajo adoptadas por el equipo del proyecto **TravelHub**. Su objetivo es garantizar un flujo de trabajo ordenado, colaborativo y trazable a lo largo de todo el ciclo de desarrollo.
 
 ---

@@ -1,1 +1,0 @@
-https://github.com/camila1973/Proyecto-final-grupo1/blob/main/docs/release-burndown-chart.html

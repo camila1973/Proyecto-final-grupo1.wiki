@@ -11,6 +11,30 @@
 
 ---
 
+## Guía de Usuario
+
+Documentación funcional para viajeros, partners y equipos no técnicos.
+
+| Página | Descripción |
+|---|---|
+| [[Guia-de-Usuario]] | Índice completo de la guía de usuario |
+| [[GU-Introduccion]] | ¿Qué es TravelHub? Vista general y propuesta de valor |
+| [[GU-Usuarios-y-Roles]] | Cuatro roles: invitado, viajero, partner, admin |
+| [[GU-Funcionalidades-Viajero]] | Búsqueda, reserva, estados, pago, check-in |
+| [[GU-Funcionalidades-Partner]] | Portal Mi Hotel, propiedades, habitaciones, PMS |
+| [[GU-Funcionalidades-Admin]] | Alcance del admin y buenas prácticas |
+| [[GU-Buscar-y-Reservar]] | Paso a paso: de la búsqueda al hold de 15 min |
+| [[GU-Como-Pagar]] | Stripe, reintentos, confirmación, comprobantes |
+| [[GU-Cancelar-y-Reembolso]] | Políticas, reembolso, partner-cancel, no-show |
+| [[GU-Check-in-QR]] | Check-in con QR desde la app móvil |
+| [[GU-Registro-Partner]] | Alta de organización y usuario partner |
+| [[GU-Gestionar-Propiedad]] | Info, tarifas, fotos, QR, bloqueos |
+| [[GU-Gestionar-Reservas-Partner]] | Check-in/out manual, partner-cancel, movimientos del día |
+| [[GU-Finanzas-y-Desembolsos]] | Pagos, desembolsos, KPIs, conciliación |
+| [[GU-Glosario-y-FAQ]] | Términos clave y preguntas frecuentes |
+
+---
+
 ## Documentación técnica (implementación final — GCP)
 
 El proyecto fue implementado sobre **Google Cloud Platform**. Las páginas siguientes reflejan el estado real del sistema.
